@@ -1,0 +1,28 @@
+import re
+from dataclasses import dataclass
+from typing import Optional
+
+
+@dataclass
+class IntentResult:
+    intent: Optional[str] = None
+    target: Optional[str] = None
+    param: Optional[str] = None
+    file_path: Optional[str] = None
+    contact: Optional[str] = None
+    message: Optional[str] = None
+    application: Optional[str] = None
+    liked_songs: bool = False
+    confidence: float = 0.0
+    is_command: bool = False
+    raw_input: str = ""
+
+
+class CommandParser:
+    def parse(self, raw_input: str) -> IntentResult:
+        if not raw_input or not raw_input.strip():
+            return IntentResult(raw_input=raw_input)
+        norm = raw_input.lower().strip()
+        if "battery" in norm:
+            return IntentResult(intent="GET_BATTERY", confidence=0.95, is_command=True, raw_input=raw_input)
+        return IntentResult(intent="AI_CHAT", confidence=0.3, is_command=False, raw_input=raw_input)

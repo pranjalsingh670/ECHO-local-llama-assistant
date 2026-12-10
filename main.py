@@ -2,6 +2,8 @@ import os
 import sys
 import logging
 from ai import chat
+from command_parser import CommandParser
+from commands import execute_desktop_command
 
 os.makedirs("logs", exist_ok=True)
 logging.basicConfig(
@@ -12,8 +14,10 @@ logging.basicConfig(
 
 
 def main() -> None:
-    print("ECHO - Local LLaMA Assistant")
-    print("Type 'exit' to quit.\n")
+    print("==========================================")
+    print("       ECHO - System Controller           ")
+    print("==========================================")
+    parser = CommandParser()
     while True:
         try:
             user_input = input("You: ").strip()
@@ -25,7 +29,13 @@ def main() -> None:
         if user_input.lower() == "exit":
             print("Goodbye!")
             break
-        print(f"ECHO: {chat(user_input)}\n")
+        parsed = parser.parse(user_input)
+        if parsed.is_command:
+            res = execute_desktop_command(parsed)
+            if res:
+                print(f"ECHO: {res}\n")
+        else:
+            print(f"ECHO: {chat(user_input)}\n")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,13 @@
+from typing import Optional
+from command_parser import IntentResult
+from system_controller import SystemInfo
+
+
+def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
+    if not parsed or not parsed.is_command:
+        return None
+    intent = parsed.intent
+    if intent == "GET_BATTERY":
+        return SystemInfo.get_battery_info()
+
+    return None
