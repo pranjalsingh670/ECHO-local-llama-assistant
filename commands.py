@@ -10,4 +10,6 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
     if intent == "GET_BATTERY":
         return SystemInfo.get_battery_info()
 
+    if intent == "GET_CPU":
+        return SystemInfo.get_cpu_usage()
     return None
