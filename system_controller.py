@@ -1,4 +1,5 @@
 import ctypes
+import shutil
 import logging
 import subprocess
 
@@ -56,3 +57,8 @@ class SystemInfo:
             used_gb = round((mem.ullTotalPhys - mem.ullAvailPhys) / (1024 ** 3), 1)
             return f"RAM usage is at {mem.dwMemoryLoad}% ({used_gb} GB used of {total_gb} GB)."
         return "Unable to retrieve RAM usage."
+
+    @staticmethod
+    def get_disk_usage() -> str:
+        total, used, free = shutil.disk_usage("C:\\")
+        return f"Disk C: is {round((used / total) * 100, 1)}% full ({round(free / (1024 ** 3), 1)} GB free)."

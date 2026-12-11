@@ -14,4 +14,6 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
         return SystemInfo.get_cpu_usage()
     if intent == "GET_RAM":
         return SystemInfo.get_ram_usage()
+    if intent == "GET_DISK":
+        return SystemInfo.get_disk_usage()
     return None
