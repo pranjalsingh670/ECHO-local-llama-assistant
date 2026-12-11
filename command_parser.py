@@ -27,4 +27,6 @@ class CommandParser:
             return IntentResult(intent="GET_BATTERY", confidence=0.95, is_command=True, raw_input=raw_input)
         if "cpu" in norm:
             return IntentResult(intent="GET_CPU", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "ram" in norm or "memory" in norm:
+            return IntentResult(intent="GET_RAM", confidence=0.95, is_command=True, raw_input=raw_input)
         return IntentResult(intent="AI_CHAT", confidence=0.3, is_command=False, raw_input=raw_input)

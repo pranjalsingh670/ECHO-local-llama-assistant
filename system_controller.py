@@ -38,3 +38,21 @@ class SystemInfo:
         except Exception as e:
             logger.error(f"CPU query failed: {e}")
         return "Unable to retrieve CPU usage."
+
+    @staticmethod
+    def get_ram_usage() -> str:
+        class MEMORYSTATUSEX(ctypes.Structure):
+            _fields_ = [
+                ("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+                ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
+                ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
+                ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
+                ("sullAvailExtendedVirtual", ctypes.c_ulonglong),
+            ]
+        mem = MEMORYSTATUSEX()
+        mem.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(mem)):
+            total_gb = round(mem.ullTotalPhys / (1024 ** 3), 1)
+            used_gb = round((mem.ullTotalPhys - mem.ullAvailPhys) / (1024 ** 3), 1)
+            return f"RAM usage is at {mem.dwMemoryLoad}% ({used_gb} GB used of {total_gb} GB)."
+        return "Unable to retrieve RAM usage."
