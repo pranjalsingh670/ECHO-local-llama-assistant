@@ -1,5 +1,6 @@
 import ctypes
 import shutil
+import socket
 import logging
 import subprocess
 
@@ -62,3 +63,27 @@ class SystemInfo:
     def get_disk_usage() -> str:
         total, used, free = shutil.disk_usage("C:\\")
         return f"Disk C: is {round((used / total) * 100, 1)}% full ({round(free / (1024 ** 3), 1)} GB free)."
+
+    @staticmethod
+    def get_gpu_usage() -> str:
+        try:
+            cmd = "Get-CimInstance -ClassName Win32_VideoController | Select-Object -ExpandProperty Name"
+            res = subprocess.run(["powershell", "-Command", cmd], capture_output=True, text=True, timeout=5)
+            if res.returncode == 0 and res.stdout.strip():
+                return f"GPU Detected: {res.stdout.strip().splitlines()[0]}."
+        except Exception:
+            pass
+        return "GPU information is not available."
+
+    @staticmethod
+    def get_wifi_name() -> str:
+        res = subprocess.run(["netsh", "wlan", "show", "interfaces"], capture_output=True, text=True, timeout=5)
+        if res.returncode == 0:
+            for line in res.stdout.splitlines():
+                if "SSID" in line and "BSSID" not in line:
+                    return f"Connected to Wi-Fi network: {line.split(':')[1].strip()}."
+        return "Not connected to any Wi-Fi network."
+
+    @staticmethod
+    def get_ip_address() -> str:
+        return f"Your local IP address is {socket.gethostbyname(socket.gethostname())}."

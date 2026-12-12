@@ -16,4 +16,10 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
         return SystemInfo.get_ram_usage()
     if intent == "GET_DISK":
         return SystemInfo.get_disk_usage()
+    if intent == "GET_GPU":
+        return SystemInfo.get_gpu_usage()
+    if intent == "GET_WIFI_STATUS":
+        return SystemInfo.get_wifi_name()
+    if intent == "GET_IP":
+        return SystemInfo.get_ip_address()
     return None

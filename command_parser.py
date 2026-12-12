@@ -31,4 +31,10 @@ class CommandParser:
             return IntentResult(intent="GET_RAM", confidence=0.95, is_command=True, raw_input=raw_input)
         if "disk" in norm or "storage" in norm:
             return IntentResult(intent="GET_DISK", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "gpu" in norm or "graphics" in norm:
+            return IntentResult(intent="GET_GPU", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "wifi name" in norm or "which wifi" in norm:
+            return IntentResult(intent="GET_WIFI_STATUS", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "ip address" in norm:
+            return IntentResult(intent="GET_IP", confidence=0.95, is_command=True, raw_input=raw_input)
         return IntentResult(intent="AI_CHAT", confidence=0.3, is_command=False, raw_input=raw_input)
