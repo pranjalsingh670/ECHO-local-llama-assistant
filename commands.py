@@ -1,6 +1,6 @@
 from typing import Optional
 from command_parser import IntentResult
-from system_controller import SystemInfo, VolumeController
+from system_controller import SystemInfo, VolumeController, BrightnessController
 
 
 def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
@@ -32,4 +32,6 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
         return VolumeController.decrease_volume()
     if intent == "SET_VOLUME" and parsed.param:
         return VolumeController.set_volume(int(parsed.param))
+    if intent == "GET_BRIGHTNESS":
+        return BrightnessController.get_brightness_info()
     return None

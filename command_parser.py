@@ -48,4 +48,6 @@ class CommandParser:
             return IntentResult(intent="VOLUME_UP", confidence=0.95, is_command=True, raw_input=raw_input)
         if "volume down" in norm or "decrease volume" in norm:
             return IntentResult(intent="VOLUME_DOWN", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "current brightness" in norm or "check brightness" in norm or norm == "brightness":
+            return IntentResult(intent="GET_BRIGHTNESS", confidence=0.95, is_command=True, raw_input=raw_input)
         return IntentResult(intent="AI_CHAT", confidence=0.3, is_command=False, raw_input=raw_input)

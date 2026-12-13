@@ -125,3 +125,21 @@ class VolumeController:
         cls._send_key(cls.VK_VOLUME_DOWN, 50)
         cls._send_key(cls.VK_VOLUME_UP, int(percentage / 2))
         return f"Volume set to approximately {percentage}%."
+
+
+class BrightnessController:
+    @staticmethod
+    def get_brightness_raw():
+        try:
+            cmd = "Get-CimInstance -Namespace root/wmi -ClassName WmiMonitorBrightness | Select-Object -ExpandProperty CurrentBrightness"
+            res = subprocess.run(["powershell", "-Command", cmd], capture_output=True, text=True, timeout=5)
+            if res.returncode == 0 and res.stdout.strip():
+                return max(0, min(100, int(res.stdout.strip().splitlines()[0])))
+        except Exception:
+            pass
+        return None
+
+    @classmethod
+    def get_brightness_info(cls) -> str:
+        val = cls.get_brightness_raw()
+        return f"Display brightness is currently {val}%." if val is not None else "Unable to determine display brightness."
