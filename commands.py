@@ -1,6 +1,6 @@
 from typing import Optional
 from command_parser import IntentResult
-from system_controller import SystemInfo
+from system_controller import SystemInfo, VolumeController
 
 
 def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
@@ -22,4 +22,8 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
         return SystemInfo.get_wifi_name()
     if intent == "GET_IP":
         return SystemInfo.get_ip_address()
+    if intent == "MUTE_VOLUME":
+        return VolumeController.mute()
+    if intent == "UNMUTE_VOLUME":
+        return VolumeController.unmute()
     return None

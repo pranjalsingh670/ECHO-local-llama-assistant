@@ -37,4 +37,8 @@ class CommandParser:
             return IntentResult(intent="GET_WIFI_STATUS", confidence=0.95, is_command=True, raw_input=raw_input)
         if "ip address" in norm:
             return IntentResult(intent="GET_IP", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "mute" in norm and "unmute" not in norm:
+            return IntentResult(intent="MUTE_VOLUME", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "unmute" in norm:
+            return IntentResult(intent="UNMUTE_VOLUME", confidence=0.95, is_command=True, raw_input=raw_input)
         return IntentResult(intent="AI_CHAT", confidence=0.3, is_command=False, raw_input=raw_input)

@@ -87,3 +87,25 @@ class SystemInfo:
     @staticmethod
     def get_ip_address() -> str:
         return f"Your local IP address is {socket.gethostbyname(socket.gethostname())}."
+
+
+class VolumeController:
+    VK_VOLUME_MUTE = 0xAD
+    VK_VOLUME_DOWN = 0xAE
+    VK_VOLUME_UP = 0xAF
+
+    @classmethod
+    def _send_key(cls, vk_code: int, times: int = 1) -> None:
+        for _ in range(times):
+            ctypes.windll.user32.keybd_event(vk_code, 0, 0, 0)
+            ctypes.windll.user32.keybd_event(vk_code, 0, 2, 0)
+
+    @classmethod
+    def mute(cls) -> str:
+        cls._send_key(cls.VK_VOLUME_MUTE)
+        return "Audio muted."
+
+    @classmethod
+    def unmute(cls) -> str:
+        cls._send_key(cls.VK_VOLUME_MUTE)
+        return "Audio unmuted."
