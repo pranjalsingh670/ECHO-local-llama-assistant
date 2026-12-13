@@ -26,4 +26,10 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
         return VolumeController.mute()
     if intent == "UNMUTE_VOLUME":
         return VolumeController.unmute()
+    if intent == "VOLUME_UP":
+        return VolumeController.increase_volume()
+    if intent == "VOLUME_DOWN":
+        return VolumeController.decrease_volume()
+    if intent == "SET_VOLUME" and parsed.param:
+        return VolumeController.set_volume(int(parsed.param))
     return None

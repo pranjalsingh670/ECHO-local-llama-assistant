@@ -41,4 +41,11 @@ class CommandParser:
             return IntentResult(intent="MUTE_VOLUME", confidence=0.95, is_command=True, raw_input=raw_input)
         if "unmute" in norm:
             return IntentResult(intent="UNMUTE_VOLUME", confidence=0.95, is_command=True, raw_input=raw_input)
+        m_vol = re.search(r"volume\s+(?:to\s+)?(\d+)", norm)
+        if m_vol:
+            return IntentResult(intent="SET_VOLUME", param=m_vol.group(1), confidence=0.95, is_command=True, raw_input=raw_input)
+        if "volume up" in norm or "increase volume" in norm:
+            return IntentResult(intent="VOLUME_UP", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "volume down" in norm or "decrease volume" in norm:
+            return IntentResult(intent="VOLUME_DOWN", confidence=0.95, is_command=True, raw_input=raw_input)
         return IntentResult(intent="AI_CHAT", confidence=0.3, is_command=False, raw_input=raw_input)

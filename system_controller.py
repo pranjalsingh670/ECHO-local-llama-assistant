@@ -109,3 +109,19 @@ class VolumeController:
     def unmute(cls) -> str:
         cls._send_key(cls.VK_VOLUME_MUTE)
         return "Audio unmuted."
+
+    @classmethod
+    def increase_volume(cls, steps: int = 5) -> str:
+        cls._send_key(cls.VK_VOLUME_UP, steps)
+        return "Volume increased."
+
+    @classmethod
+    def decrease_volume(cls, steps: int = 5) -> str:
+        cls._send_key(cls.VK_VOLUME_DOWN, steps)
+        return "Volume decreased."
+
+    @classmethod
+    def set_volume(cls, percentage: int) -> str:
+        cls._send_key(cls.VK_VOLUME_DOWN, 50)
+        cls._send_key(cls.VK_VOLUME_UP, int(percentage / 2))
+        return f"Volume set to approximately {percentage}%."
