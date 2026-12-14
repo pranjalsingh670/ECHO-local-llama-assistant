@@ -185,3 +185,25 @@ class NetworkController:
     @staticmethod
     def enable_airplane_mode() -> str:
         return "Airplane Mode CLI control is restricted by Windows policy."
+
+
+class DeviceController:
+    @staticmethod
+    def get_bluetooth_status_raw() -> bool:
+        cmd = 'Get-PnpDevice -Class Bluetooth -Status OK | Where-Object {$_.PNPClass -eq "Bluetooth" -and $_.Present -eq $true} | Select-Object -ExpandProperty Status'
+        res = subprocess.run(["powershell", "-Command", cmd], capture_output=True, text=True, timeout=5)
+        return res.returncode == 0 and "OK" in res.stdout
+
+    @classmethod
+    def get_bluetooth_status(cls) -> str:
+        return "Bluetooth is ON." if cls.get_bluetooth_status_raw() else "Bluetooth is OFF."
+
+    @classmethod
+    def enable_bluetooth(cls) -> str:
+        ok, msg = run_cmd_elevated('powershell -Command "Get-PnpDevice -Class Bluetooth | Enable-PnpDevice -Confirm:$false"', timeout_seconds=5)
+        return "Bluetooth has been turned on." if ok else msg
+
+    @classmethod
+    def disable_bluetooth(cls) -> str:
+        ok, msg = run_cmd_elevated('powershell -Command "Get-PnpDevice -Class Bluetooth | Disable-PnpDevice -Confirm:$false"', timeout_seconds=5)
+        return "Bluetooth has been turned off." if ok else msg

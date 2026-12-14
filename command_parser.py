@@ -67,4 +67,10 @@ class CommandParser:
             return IntentResult(intent="DISABLE_HOTSPOT", confidence=0.95, is_command=True, raw_input=raw_input)
         if "airplane mode" in norm:
             return IntentResult(intent="ENABLE_AIRPLANE_MODE", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "turn on bluetooth" in norm or "enable bluetooth" in norm:
+            return IntentResult(intent="ENABLE_BLUETOOTH", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "turn off bluetooth" in norm or "disable bluetooth" in norm:
+            return IntentResult(intent="DISABLE_BLUETOOTH", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "bluetooth" in norm:
+            return IntentResult(intent="GET_BLUETOOTH_STATUS", confidence=0.95, is_command=True, raw_input=raw_input)
         return IntentResult(intent="AI_CHAT", confidence=0.3, is_command=False, raw_input=raw_input)

@@ -1,6 +1,6 @@
 from typing import Optional
 from command_parser import IntentResult
-from system_controller import SystemInfo, VolumeController, BrightnessController, NetworkController
+from system_controller import SystemInfo, VolumeController, BrightnessController, NetworkController, DeviceController
 
 
 def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
@@ -50,4 +50,10 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
         return NetworkController.disable_hotspot()
     if intent == "ENABLE_AIRPLANE_MODE":
         return NetworkController.enable_airplane_mode()
+    if intent == "ENABLE_BLUETOOTH":
+        return DeviceController.enable_bluetooth()
+    if intent == "DISABLE_BLUETOOTH":
+        return DeviceController.disable_bluetooth()
+    if intent == "GET_BLUETOOTH_STATUS":
+        return DeviceController.get_bluetooth_status()
     return None
