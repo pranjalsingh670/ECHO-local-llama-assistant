@@ -57,4 +57,8 @@ class CommandParser:
             return IntentResult(intent="INCREASE_BRIGHTNESS", confidence=0.95, is_command=True, raw_input=raw_input)
         if "decrease brightness" in norm:
             return IntentResult(intent="DECREASE_BRIGHTNESS", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "turn on wifi" in norm or "enable wifi" in norm:
+            return IntentResult(intent="ENABLE_WIFI", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "turn off wifi" in norm or "disable wifi" in norm:
+            return IntentResult(intent="DISABLE_WIFI", confidence=0.95, is_command=True, raw_input=raw_input)
         return IntentResult(intent="AI_CHAT", confidence=0.3, is_command=False, raw_input=raw_input)

@@ -158,3 +158,18 @@ class BrightnessController:
     @classmethod
     def decrease_brightness(cls, step: int = 10) -> str:
         return cls.set_brightness((cls.get_brightness_raw() or 50) - step)
+
+
+from admin_helper import run_cmd_elevated
+
+
+class NetworkController:
+    @staticmethod
+    def disable_wifi() -> str:
+        ok, msg = run_cmd_elevated('netsh interface set interface name="Wi-Fi" admin=disabled', timeout_seconds=5)
+        return "Wi-Fi has been disabled." if ok else msg
+
+    @staticmethod
+    def enable_wifi() -> str:
+        ok, msg = run_cmd_elevated('netsh interface set interface name="Wi-Fi" admin=enabled', timeout_seconds=5)
+        return "Wi-Fi has been enabled." if ok else msg

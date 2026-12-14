@@ -1,6 +1,6 @@
 from typing import Optional
 from command_parser import IntentResult
-from system_controller import SystemInfo, VolumeController, BrightnessController
+from system_controller import SystemInfo, VolumeController, BrightnessController, NetworkController
 
 
 def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
@@ -40,4 +40,8 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
         return BrightnessController.increase_brightness()
     if intent == "DECREASE_BRIGHTNESS":
         return BrightnessController.decrease_brightness()
+    if intent == "ENABLE_WIFI":
+        return NetworkController.enable_wifi()
+    if intent == "DISABLE_WIFI":
+        return NetworkController.disable_wifi()
     return None
