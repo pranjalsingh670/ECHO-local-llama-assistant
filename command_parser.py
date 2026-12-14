@@ -61,4 +61,10 @@ class CommandParser:
             return IntentResult(intent="ENABLE_WIFI", confidence=0.95, is_command=True, raw_input=raw_input)
         if "turn off wifi" in norm or "disable wifi" in norm:
             return IntentResult(intent="DISABLE_WIFI", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "turn on hotspot" in norm or "enable hotspot" in norm:
+            return IntentResult(intent="ENABLE_HOTSPOT", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "turn off hotspot" in norm or "disable hotspot" in norm:
+            return IntentResult(intent="DISABLE_HOTSPOT", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "airplane mode" in norm:
+            return IntentResult(intent="ENABLE_AIRPLANE_MODE", confidence=0.95, is_command=True, raw_input=raw_input)
         return IntentResult(intent="AI_CHAT", confidence=0.3, is_command=False, raw_input=raw_input)

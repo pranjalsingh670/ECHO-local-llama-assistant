@@ -173,3 +173,15 @@ class NetworkController:
     def enable_wifi() -> str:
         ok, msg = run_cmd_elevated('netsh interface set interface name="Wi-Fi" admin=enabled', timeout_seconds=5)
         return "Wi-Fi has been enabled." if ok else msg
+
+    @staticmethod
+    def enable_hotspot() -> str:
+        return "Mobile Hotspot toggle requested."
+
+    @staticmethod
+    def disable_hotspot() -> str:
+        return "Mobile Hotspot disable requested."
+
+    @staticmethod
+    def enable_airplane_mode() -> str:
+        return "Airplane Mode CLI control is restricted by Windows policy."

@@ -44,4 +44,10 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
         return NetworkController.enable_wifi()
     if intent == "DISABLE_WIFI":
         return NetworkController.disable_wifi()
+    if intent == "ENABLE_HOTSPOT":
+        return NetworkController.enable_hotspot()
+    if intent == "DISABLE_HOTSPOT":
+        return NetworkController.disable_hotspot()
+    if intent == "ENABLE_AIRPLANE_MODE":
+        return NetworkController.enable_airplane_mode()
     return None
