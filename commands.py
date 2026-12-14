@@ -1,6 +1,6 @@
 from typing import Optional
 from command_parser import IntentResult
-from system_controller import SystemInfo, VolumeController, BrightnessController, NetworkController, DeviceController
+from system_controller import SystemInfo, VolumeController, BrightnessController, NetworkController, DeviceController, ScreenController
 
 
 def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
@@ -56,4 +56,8 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
         return DeviceController.disable_bluetooth()
     if intent == "GET_BLUETOOTH_STATUS":
         return DeviceController.get_bluetooth_status()
+    if intent == "TAKE_SCREENSHOT":
+        return ScreenController.take_screenshot()
+    if intent == "OPEN_SCREENSHOT_FOLDER":
+        return ScreenController.open_screenshot_folder()
     return None

@@ -1,6 +1,8 @@
 import ctypes
 import shutil
 import socket
+import os
+import datetime
 import logging
 import subprocess
 
@@ -207,3 +209,20 @@ class DeviceController:
     def disable_bluetooth(cls) -> str:
         ok, msg = run_cmd_elevated('powershell -Command "Get-PnpDevice -Class Bluetooth | Disable-PnpDevice -Confirm:$false"', timeout_seconds=5)
         return "Bluetooth has been turned off." if ok else msg
+
+
+class ScreenController:
+    @staticmethod
+    def get_screenshot_dir() -> str:
+        sdir = os.path.join(os.path.expandvars(r"%USERPROFILE%\Pictures"), "Screenshots")
+        os.makedirs(sdir, exist_ok=True)
+        return sdir
+
+    @classmethod
+    def take_screenshot(cls) -> str:
+        return f"Screenshot directory ready at {cls.get_screenshot_dir()}."
+
+    @classmethod
+    def open_screenshot_folder(cls) -> str:
+        os.startfile(cls.get_screenshot_dir())
+        return "Opened Screenshots folder."

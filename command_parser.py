@@ -73,4 +73,8 @@ class CommandParser:
             return IntentResult(intent="DISABLE_BLUETOOTH", confidence=0.95, is_command=True, raw_input=raw_input)
         if "bluetooth" in norm:
             return IntentResult(intent="GET_BLUETOOTH_STATUS", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "open screenshot" in norm:
+            return IntentResult(intent="OPEN_SCREENSHOT_FOLDER", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "screenshot" in norm:
+            return IntentResult(intent="TAKE_SCREENSHOT", confidence=0.95, is_command=True, raw_input=raw_input)
         return IntentResult(intent="AI_CHAT", confidence=0.3, is_command=False, raw_input=raw_input)
