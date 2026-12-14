@@ -50,4 +50,11 @@ class CommandParser:
             return IntentResult(intent="VOLUME_DOWN", confidence=0.95, is_command=True, raw_input=raw_input)
         if "current brightness" in norm or "check brightness" in norm or norm == "brightness":
             return IntentResult(intent="GET_BRIGHTNESS", confidence=0.95, is_command=True, raw_input=raw_input)
+        m_bri = re.search(r"brightness\s+(?:to\s+)?(\d+)", norm)
+        if m_bri:
+            return IntentResult(intent="SET_BRIGHTNESS", param=m_bri.group(1), confidence=0.95, is_command=True, raw_input=raw_input)
+        if "increase brightness" in norm:
+            return IntentResult(intent="INCREASE_BRIGHTNESS", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "decrease brightness" in norm:
+            return IntentResult(intent="DECREASE_BRIGHTNESS", confidence=0.95, is_command=True, raw_input=raw_input)
         return IntentResult(intent="AI_CHAT", confidence=0.3, is_command=False, raw_input=raw_input)

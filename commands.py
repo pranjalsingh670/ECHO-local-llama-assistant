@@ -34,4 +34,10 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
         return VolumeController.set_volume(int(parsed.param))
     if intent == "GET_BRIGHTNESS":
         return BrightnessController.get_brightness_info()
+    if intent == "SET_BRIGHTNESS" and parsed.param:
+        return BrightnessController.set_brightness(int(parsed.param))
+    if intent == "INCREASE_BRIGHTNESS":
+        return BrightnessController.increase_brightness()
+    if intent == "DECREASE_BRIGHTNESS":
+        return BrightnessController.decrease_brightness()
     return None

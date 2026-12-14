@@ -143,3 +143,18 @@ class BrightnessController:
     def get_brightness_info(cls) -> str:
         val = cls.get_brightness_raw()
         return f"Display brightness is currently {val}%." if val is not None else "Unable to determine display brightness."
+
+    @classmethod
+    def set_brightness(cls, target_percentage: int) -> str:
+        clamped = max(0, min(100, target_percentage))
+        cmd = f"(Get-WmiObject -Namespace root/wmi -Class WmiMonitorBrightnessMethods).WmiSetBrightness(1, {clamped})"
+        res = subprocess.run(["powershell", "-Command", cmd], capture_output=True, text=True, timeout=5)
+        return f"Display brightness set to {clamped}%." if res.returncode == 0 else "Brightness change failed."
+
+    @classmethod
+    def increase_brightness(cls, step: int = 10) -> str:
+        return cls.set_brightness((cls.get_brightness_raw() or 50) + step)
+
+    @classmethod
+    def decrease_brightness(cls, step: int = 10) -> str:
+        return cls.set_brightness((cls.get_brightness_raw() or 50) - step)
