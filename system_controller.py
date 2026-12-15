@@ -245,3 +245,28 @@ class PowerController:
     def sleep_pc() -> str:
         subprocess.Popen("rundll32.exe powrprof.dll,SetSuspendState 0,1,0", shell=True)
         return "Putting PC to sleep..."
+
+    @staticmethod
+    def hibernate_pc() -> str:
+        subprocess.Popen("shutdown /h", shell=True)
+        return "Hibernating PC..."
+
+    @staticmethod
+    def restart_pc() -> str:
+        subprocess.Popen("shutdown /r /t 0", shell=True)
+        return "Restarting PC..."
+
+    @staticmethod
+    def shutdown_pc() -> str:
+        subprocess.Popen("shutdown /s /t 0", shell=True)
+        return "Shutting down PC..."
+
+    @staticmethod
+    def sign_out() -> str:
+        subprocess.Popen("shutdown /l", shell=True)
+        return "Signing out..."
+
+    @staticmethod
+    def cancel_shutdown_timer() -> str:
+        subprocess.Popen("shutdown /a", shell=True)
+        return "Cancelled shutdown timer."

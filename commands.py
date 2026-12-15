@@ -64,4 +64,8 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
         return PowerController.lock_pc()
     if intent == "SLEEP_PC":
         return PowerController.sleep_pc()
+    if intent == "SIGN_OUT":
+        return PowerController.sign_out()
+    if intent == "CANCEL_SHUTDOWN":
+        return PowerController.cancel_shutdown_timer()
     return None
