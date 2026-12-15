@@ -226,3 +226,22 @@ class ScreenController:
     def open_screenshot_folder(cls) -> str:
         os.startfile(cls.get_screenshot_dir())
         return "Opened Screenshots folder."
+
+
+class RecycleBinController:
+    @staticmethod
+    def empty_recycle_bin() -> str:
+        res = ctypes.windll.shell32.SHEmptyRecycleBinW(None, None, 7)
+        return "Recycle Bin has been emptied." if res == 0 else "Recycle Bin is already empty."
+
+
+class PowerController:
+    @staticmethod
+    def lock_pc() -> str:
+        ctypes.windll.user32.LockWorkStation()
+        return "Locking PC..."
+
+    @staticmethod
+    def sleep_pc() -> str:
+        subprocess.Popen("rundll32.exe powrprof.dll,SetSuspendState 0,1,0", shell=True)
+        return "Putting PC to sleep..."

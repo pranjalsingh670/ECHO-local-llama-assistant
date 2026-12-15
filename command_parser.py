@@ -77,4 +77,8 @@ class CommandParser:
             return IntentResult(intent="OPEN_SCREENSHOT_FOLDER", confidence=0.95, is_command=True, raw_input=raw_input)
         if "screenshot" in norm:
             return IntentResult(intent="TAKE_SCREENSHOT", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "lock pc" in norm or "lock computer" in norm:
+            return IntentResult(intent="LOCK_PC", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "sleep pc" in norm or "sleep computer" in norm:
+            return IntentResult(intent="SLEEP_PC", confidence=0.95, is_command=True, raw_input=raw_input)
         return IntentResult(intent="AI_CHAT", confidence=0.3, is_command=False, raw_input=raw_input)

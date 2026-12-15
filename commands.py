@@ -1,6 +1,6 @@
 from typing import Optional
 from command_parser import IntentResult
-from system_controller import SystemInfo, VolumeController, BrightnessController, NetworkController, DeviceController, ScreenController
+from system_controller import SystemInfo, VolumeController, BrightnessController, NetworkController, DeviceController, ScreenController, RecycleBinController, PowerController
 
 
 def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
@@ -60,4 +60,8 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
         return ScreenController.take_screenshot()
     if intent == "OPEN_SCREENSHOT_FOLDER":
         return ScreenController.open_screenshot_folder()
+    if intent == "LOCK_PC":
+        return PowerController.lock_pc()
+    if intent == "SLEEP_PC":
+        return PowerController.sleep_pc()
     return None
