@@ -3,6 +3,42 @@ from command_parser import IntentResult
 from system_controller import SystemInfo, VolumeController, BrightnessController, NetworkController, DeviceController, ScreenController, RecycleBinController, PowerController
 
 
+DANGEROUS_INTENTS = {
+    "SHUTDOWN_PC": ("shutdown your computer", PowerController.shutdown_pc),
+    "RESTART_PC": ("restart your computer", PowerController.restart_pc),
+    "HIBERNATE_PC": ("hibernate your computer", PowerController.hibernate_pc),
+    "EMPTY_RECYCLE_BIN": ("empty the Recycle Bin", RecycleBinController.empty_recycle_bin),
+}
+
+
+class ConfirmationEngine:
+    pending_intent: Optional[str] = None
+    pending_label: Optional[str] = None
+
+    @classmethod
+    def request_confirmation(cls, intent: str, label: str) -> str:
+        if intent in DANGEROUS_INTENTS:
+            cls.pending_intent = intent
+            cls.pending_label = label
+            return f"Are you sure you want to {label}? (yes/no)"
+        return label
+
+    @classmethod
+    def handle_response(cls, response: str) -> Optional[str]:
+        if not cls.pending_intent or cls.pending_intent not in DANGEROUS_INTENTS:
+            return None
+        clean = response.lower().strip()
+        intent = cls.pending_intent
+        cls.pending_intent = None
+        cls.pending_label = None
+        if clean in ("yes", "y", "confirm", "sure"):
+            _, func = DANGEROUS_INTENTS[intent]
+            return func()
+        if clean in ("no", "n", "cancel"):
+            return "Action cancelled."
+        return None
+
+
 def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
     if not parsed or not parsed.is_command:
         return None
@@ -68,4 +104,7 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
         return PowerController.sign_out()
     if intent == "CANCEL_SHUTDOWN":
         return PowerController.cancel_shutdown_timer()
+    if intent in DANGEROUS_INTENTS:
+        label, _ = DANGEROUS_INTENTS[intent]
+        return ConfirmationEngine.request_confirmation(intent, label)
     return None

@@ -85,4 +85,12 @@ class CommandParser:
             return IntentResult(intent="CANCEL_SHUTDOWN", confidence=0.95, is_command=True, raw_input=raw_input)
         if "sign out" in norm:
             return IntentResult(intent="SIGN_OUT", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "empty recycle bin" in norm:
+            return IntentResult(intent="EMPTY_RECYCLE_BIN", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "shutdown" in norm:
+            return IntentResult(intent="SHUTDOWN_PC", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "restart" in norm:
+            return IntentResult(intent="RESTART_PC", confidence=0.95, is_command=True, raw_input=raw_input)
+        if "hibernate" in norm:
+            return IntentResult(intent="HIBERNATE_PC", confidence=0.95, is_command=True, raw_input=raw_input)
         return IntentResult(intent="AI_CHAT", confidence=0.3, is_command=False, raw_input=raw_input)

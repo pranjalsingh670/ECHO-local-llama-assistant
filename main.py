@@ -3,7 +3,7 @@ import sys
 import logging
 from ai import chat
 from command_parser import CommandParser
-from commands import execute_desktop_command
+from commands import execute_desktop_command, ConfirmationEngine
 
 os.makedirs("logs", exist_ok=True)
 logging.basicConfig(
@@ -29,6 +29,11 @@ def main() -> None:
         if user_input.lower() == "exit":
             print("Goodbye!")
             break
+        if ConfirmationEngine.pending_intent:
+            resp = ConfirmationEngine.handle_response(user_input)
+            if resp:
+                print(f"ECHO: {resp}\n")
+            continue
         parsed = parser.parse(user_input)
         if parsed.is_command:
             res = execute_desktop_command(parsed)
