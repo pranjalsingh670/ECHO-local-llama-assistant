@@ -1,4 +1,5 @@
 import ctypes
+import subprocess
 import logging
 from typing import List
 
@@ -66,3 +67,23 @@ class WindowController:
             user32.ShowWindow(hwnd, 1)
             user32.SetForegroundWindow(hwnd)
         return f"Switched to {app_name}."
+
+    @classmethod
+    def minimize_all_windows(cls) -> str:
+        subprocess.run(["powershell", "-Command", "(New-Object -ComObject Shell.Application).MinimizeAll()"], capture_output=True)
+        return "Minimized all windows."
+
+    @classmethod
+    def show_desktop(cls) -> str:
+        subprocess.run(["powershell", "-Command", "(New-Object -ComObject Shell.Application).ToggleDesktop()"], capture_output=True)
+        return "Showing desktop."
+
+    @classmethod
+    def cascade_windows(cls) -> str:
+        subprocess.run(["powershell", "-Command", "(New-Object -ComObject Shell.Application).CascadeWindows()"], capture_output=True)
+        return "Windows cascaded."
+
+    @classmethod
+    def tile_windows(cls) -> str:
+        subprocess.run(["powershell", "-Command", "(New-Object -ComObject Shell.Application).TileHorizontally()"], capture_output=True)
+        return "Windows tiled."

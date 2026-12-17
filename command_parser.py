@@ -105,4 +105,12 @@ class CommandParser:
         m_sw = re.search(r"^(?:switch to|bring|focus)\s+(.+)$", norm)
         if m_sw:
             return IntentResult(intent="BRING_TO_FRONT", target=m_sw.group(1), confidence=0.93, is_command=True, raw_input=raw_input)
+        if norm in ("minimize all", "minimize all windows"):
+            return IntentResult(intent="MINIMIZE_ALL", confidence=0.95, is_command=True, raw_input=raw_input)
+        if norm in ("show desktop", "desktop"):
+            return IntentResult(intent="SHOW_DESKTOP", confidence=0.95, is_command=True, raw_input=raw_input)
+        if norm in ("cascade windows", "cascade"):
+            return IntentResult(intent="CASCADE", confidence=0.95, is_command=True, raw_input=raw_input)
+        if norm in ("tile windows", "tile"):
+            return IntentResult(intent="TILE", confidence=0.95, is_command=True, raw_input=raw_input)
         return IntentResult(intent="AI_CHAT", confidence=0.3, is_command=False, raw_input=raw_input)

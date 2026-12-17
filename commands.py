@@ -116,4 +116,12 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
         return WindowController.restore_app(parsed.target)
     if intent == "BRING_TO_FRONT" and parsed.target:
         return WindowController.bring_to_front(parsed.target)
+    if intent == "MINIMIZE_ALL":
+        return WindowController.minimize_all_windows()
+    if intent == "SHOW_DESKTOP":
+        return WindowController.show_desktop()
+    if intent == "CASCADE":
+        return WindowController.cascade_windows()
+    if intent == "TILE":
+        return WindowController.tile_windows()
     return None
