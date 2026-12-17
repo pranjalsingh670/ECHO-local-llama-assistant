@@ -93,4 +93,10 @@ class CommandParser:
             return IntentResult(intent="RESTART_PC", confidence=0.95, is_command=True, raw_input=raw_input)
         if "hibernate" in norm:
             return IntentResult(intent="HIBERNATE_PC", confidence=0.95, is_command=True, raw_input=raw_input)
+        m_min = re.search(r"^minimize\s+(.+)$", norm)
+        if m_min and norm != "minimize all":
+            return IntentResult(intent="MINIMIZE_APP", target=m_min.group(1), confidence=0.94, is_command=True, raw_input=raw_input)
+        m_max = re.search(r"^maximize\s+(.+)$", norm)
+        if m_max:
+            return IntentResult(intent="MAXIMIZE_APP", target=m_max.group(1), confidence=0.94, is_command=True, raw_input=raw_input)
         return IntentResult(intent="AI_CHAT", confidence=0.3, is_command=False, raw_input=raw_input)

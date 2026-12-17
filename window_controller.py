@@ -1,0 +1,48 @@
+import ctypes
+import logging
+from typing import List
+
+logger = logging.getLogger("ECHO.WindowController")
+user32 = ctypes.windll.user32
+SW_SHOWMINIMIZED = 2
+SW_MAXIMIZE = 3
+
+
+class WindowController:
+    @staticmethod
+    def _find_window_handles(app_name: str) -> List[int]:
+        handles: List[int] = []
+        target = app_name.lower().strip()
+
+        def enum_cb(hwnd, _):
+            if user32.IsWindowVisible(hwnd):
+                length = user32.GetWindowTextLengthW(hwnd)
+                if length > 0:
+                    buf = ctypes.create_unicode_buffer(length + 1)
+                    user32.GetWindowTextW(hwnd, buf, length + 1)
+                    if target in buf.value.lower():
+                        handles.append(hwnd)
+            return True
+
+        cb_type = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+        user32.EnumWindows(cb_type(enum_cb), 0)
+        return handles
+
+    @classmethod
+    def minimize_app(cls, app_name: str) -> str:
+        hwnds = cls._find_window_handles(app_name)
+        if not hwnds:
+            return f"Unable to find active window for {app_name}."
+        for hwnd in hwnds:
+            user32.ShowWindow(hwnd, SW_SHOWMINIMIZED)
+        return f"{app_name} has been minimized."
+
+    @classmethod
+    def maximize_app(cls, app_name: str) -> str:
+        hwnds = cls._find_window_handles(app_name)
+        if not hwnds:
+            return f"Unable to find active window for {app_name}."
+        for hwnd in hwnds:
+            user32.ShowWindow(hwnd, SW_MAXIMIZE)
+            user32.SetForegroundWindow(hwnd)
+        return f"{app_name} has been maximized."

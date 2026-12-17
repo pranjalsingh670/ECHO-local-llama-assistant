@@ -1,5 +1,6 @@
 from typing import Optional
 from command_parser import IntentResult
+from window_controller import WindowController
 from system_controller import SystemInfo, VolumeController, BrightnessController, NetworkController, DeviceController, ScreenController, RecycleBinController, PowerController
 
 
@@ -107,4 +108,8 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
     if intent in DANGEROUS_INTENTS:
         label, _ = DANGEROUS_INTENTS[intent]
         return ConfirmationEngine.request_confirmation(intent, label)
+    if intent == "MINIMIZE_APP" and parsed.target:
+        return WindowController.minimize_app(parsed.target)
+    if intent == "MAXIMIZE_APP" and parsed.target:
+        return WindowController.maximize_app(parsed.target)
     return None
