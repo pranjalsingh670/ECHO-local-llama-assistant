@@ -46,3 +46,23 @@ class WindowController:
             user32.ShowWindow(hwnd, SW_MAXIMIZE)
             user32.SetForegroundWindow(hwnd)
         return f"{app_name} has been maximized."
+
+    @classmethod
+    def restore_app(cls, app_name: str) -> str:
+        hwnds = cls._find_window_handles(app_name)
+        if not hwnds:
+            return f"Unable to find active window for {app_name}."
+        for hwnd in hwnds:
+            user32.ShowWindow(hwnd, 9)
+            user32.SetForegroundWindow(hwnd)
+        return f"{app_name} has been restored."
+
+    @classmethod
+    def bring_to_front(cls, app_name: str) -> str:
+        hwnds = cls._find_window_handles(app_name)
+        if not hwnds:
+            return f"Unable to find active window for {app_name}."
+        for hwnd in hwnds:
+            user32.ShowWindow(hwnd, 1)
+            user32.SetForegroundWindow(hwnd)
+        return f"Switched to {app_name}."

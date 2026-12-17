@@ -99,4 +99,10 @@ class CommandParser:
         m_max = re.search(r"^maximize\s+(.+)$", norm)
         if m_max:
             return IntentResult(intent="MAXIMIZE_APP", target=m_max.group(1), confidence=0.94, is_command=True, raw_input=raw_input)
+        m_res = re.search(r"^restore\s+(.+)$", norm)
+        if m_res:
+            return IntentResult(intent="RESTORE_APP", target=m_res.group(1), confidence=0.94, is_command=True, raw_input=raw_input)
+        m_sw = re.search(r"^(?:switch to|bring|focus)\s+(.+)$", norm)
+        if m_sw:
+            return IntentResult(intent="BRING_TO_FRONT", target=m_sw.group(1), confidence=0.93, is_command=True, raw_input=raw_input)
         return IntentResult(intent="AI_CHAT", confidence=0.3, is_command=False, raw_input=raw_input)

@@ -112,4 +112,8 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
         return WindowController.minimize_app(parsed.target)
     if intent == "MAXIMIZE_APP" and parsed.target:
         return WindowController.maximize_app(parsed.target)
+    if intent == "RESTORE_APP" and parsed.target:
+        return WindowController.restore_app(parsed.target)
+    if intent == "BRING_TO_FRONT" and parsed.target:
+        return WindowController.bring_to_front(parsed.target)
     return None
