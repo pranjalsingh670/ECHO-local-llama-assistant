@@ -97,3 +97,24 @@ class AppDiscovery:
                         self._register_entry(item["Name"], f"shell:AppsFolder\\{item['AppID']}", "startapp")
         except Exception:
             pass
+
+import difflib
+
+
+def _find_app_impl(self, query: str) -> Optional[AppInfo]:
+    clean = normalize_name(query)
+    if not clean:
+        return None
+    if clean in self.alias_map:
+        return self.registry[self.alias_map[clean]]
+    if clean in self.registry:
+        return self.registry[clean]
+    matches = difflib.get_close_matches(clean, list(self.alias_map.keys()) + list(self.registry.keys()), n=1, cutoff=0.75)
+    if matches:
+        key = self.alias_map.get(matches[0], matches[0])
+        return self.registry.get(key)
+    return None
+
+
+AppDiscovery.find_app = _find_app_impl
+AppDiscovery.list_all_apps = lambda self: sorted({app.display_name for app in self.registry.values()})
