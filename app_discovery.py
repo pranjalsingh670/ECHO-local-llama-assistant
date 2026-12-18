@@ -42,3 +42,58 @@ def normalize_name(name: str) -> str:
     text = re.sub(r"[^\w\s]", " ", text)
     text = re.sub(r"\s+", " ", text).strip()
     return text
+
+import json
+import subprocess
+from typing import Dict, Optional
+
+CACHE_FILE = "apps.json"
+
+
+class AppDiscovery:
+    SYSTEM_UTILITIES = {
+        "notepad": ("Notepad", "notepad.exe", ["notepad.exe"]),
+        "calculator": ("Calculator", "calc.exe", ["calculator.exe", "calc.exe"]),
+        "paint": ("Paint", "mspaint.exe", ["mspaint.exe"]),
+        "explorer": ("File Explorer", "explorer.exe", ["explorer.exe"]),
+        "cmd": ("Command Prompt", "cmd.exe", ["cmd.exe"]),
+        "powershell": ("PowerShell", "powershell.exe", ["powershell.exe"]),
+        "taskmgr": ("Task Manager", "taskmgr.exe", ["taskmgr.exe"]),
+    }
+
+    def __init__(self, force_rescan: bool = False) -> None:
+        self.registry: Dict[str, AppInfo] = {}
+        self.alias_map: Dict[str, str] = {}
+        if not force_rescan and os.path.exists(CACHE_FILE):
+            with open(CACHE_FILE, "r", encoding="utf-8") as f:
+                for k, v in json.load(f).items():
+                    app = AppInfo.from_dict(v)
+                    self.registry[k] = app
+                    self.alias_map[app.clean_name] = k
+            return
+        self.scan_all()
+        with open(CACHE_FILE, "w", encoding="utf-8") as f:
+            json.dump({k: v.to_dict() for k, v in self.registry.items()}, f, indent=4)
+
+    def _register_entry(self, display_name: str, target_path: str, app_type: str, process_names: Optional[List[str]] = None) -> None:
+        clean = normalize_name(display_name)
+        if not clean:
+            return
+        if clean not in self.registry:
+            self.registry[clean] = AppInfo(display_name=display_name, target_path=target_path, app_type=app_type, clean_name=clean, process_names=process_names or [f"{clean}.exe"])
+            self.alias_map[clean] = clean
+
+    def scan_all(self) -> None:
+        for _, (display_name, cmd, procs) in self.SYSTEM_UTILITIES.items():
+            self._register_entry(display_name, cmd, "cmd", procs)
+        try:
+            res = subprocess.run(["powershell", "-Command", "Get-StartApps | Select-Object Name, AppID | ConvertTo-Json"], capture_output=True, text=True, timeout=5)
+            if res.returncode == 0 and res.stdout.strip():
+                items = json.loads(res.stdout)
+                if isinstance(items, dict):
+                    items = [items]
+                for item in items:
+                    if item.get("Name") and item.get("AppID"):
+                        self._register_entry(item["Name"], f"shell:AppsFolder\\{item['AppID']}", "startapp")
+        except Exception:
+            pass
