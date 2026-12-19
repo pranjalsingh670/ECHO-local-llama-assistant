@@ -3,7 +3,7 @@ import sys
 import logging
 from ai import chat
 from command_parser import CommandParser
-from commands import execute_desktop_command, ConfirmationEngine
+from commands import initialize_app_discovery, execute_desktop_command, ConfirmationEngine
 
 os.makedirs("logs", exist_ok=True)
 logging.basicConfig(
@@ -17,6 +17,7 @@ def main() -> None:
     print("==========================================")
     print("       ECHO - System Controller           ")
     print("==========================================")
+    initialize_app_discovery()
     parser = CommandParser()
     while True:
         try:

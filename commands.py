@@ -1,5 +1,29 @@
 from typing import Optional
+import os
+import subprocess
+import time
+from app_discovery import AppDiscovery, AppInfo
 from command_parser import IntentResult
+
+_app_discovery: Optional[AppDiscovery] = None
+
+
+def initialize_app_discovery() -> AppDiscovery:
+    global _app_discovery
+    if _app_discovery is None:
+        _app_discovery = AppDiscovery()
+    return _app_discovery
+
+
+def open_app_target(info: AppInfo) -> str:
+    os.startfile(info.target_path)
+    return f"Opening {info.display_name}..."
+
+
+def close_app_target(info: AppInfo) -> str:
+    for proc in info.process_names:
+        subprocess.run(["taskkill", "/IM", proc, "/F"], capture_output=True)
+    return f"{info.display_name} has been closed."
 from window_controller import WindowController
 from system_controller import SystemInfo, VolumeController, BrightnessController, NetworkController, DeviceController, ScreenController, RecycleBinController, PowerController
 
@@ -124,4 +148,20 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
         return WindowController.cascade_windows()
     if intent == "TILE":
         return WindowController.tile_windows()
+    if intent == "LIST_APPS":
+        apps = initialize_app_discovery().list_all_apps()
+        return f"Discovered Applications ({len(apps)}):\n" + "\n".join(f" - {a}" for a in apps)
+    if intent in ("OPEN_APP", "OPEN") and parsed.target:
+        info = initialize_app_discovery().find_app(parsed.target)
+        return open_app_target(info) if info else "I couldn't find that application."
+    if intent in ("CLOSE_APP", "CLOSE") and parsed.target:
+        info = initialize_app_discovery().find_app(parsed.target)
+        return close_app_target(info) if info else "I couldn't find that application."
+    if intent == "RESTART_APP" and parsed.target:
+        info = initialize_app_discovery().find_app(parsed.target)
+        if not info:
+            return "I couldn't find that application."
+        close_app_target(info)
+        time.sleep(1)
+        return open_app_target(info)
     return None
