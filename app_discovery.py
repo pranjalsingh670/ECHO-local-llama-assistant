@@ -368,6 +368,11 @@ class AppDiscovery:
             if matched_key in self.registry:
                 return self.registry[matched_key]
 
+        # 5. Targeted on-demand search (for newly installed or unindexed apps)
+        fallback_app = self._targeted_search(clean)
+        if fallback_app:
+            self._save_cache()
+            return fallback_app
 
         return None
 
