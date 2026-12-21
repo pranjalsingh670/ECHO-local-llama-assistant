@@ -2,6 +2,7 @@ from typing import Optional
 import os
 import subprocess
 import time
+import webbrowser
 from app_discovery import AppDiscovery, AppInfo
 from command_parser import IntentResult
 
@@ -164,4 +165,8 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
         close_app_target(info)
         time.sleep(1)
         return open_app_target(info)
+    if intent == "OPEN_WEBSITE" and parsed.target:
+        url = parsed.target if parsed.target.startswith("http") else f"https://{parsed.target}"
+        webbrowser.open(url)
+        return f"Opening {parsed.target}..."
     return None

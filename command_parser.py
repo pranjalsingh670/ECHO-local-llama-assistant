@@ -134,4 +134,8 @@ class CommandParser:
             return IntentResult(intent="OPEN_APP", target=norm[5:].strip(), confidence=0.98, is_command=True, raw_input=raw_input)
         if norm in {"hello", "hi", "hey", "good morning", "how are you", "hello echo", "hi echo"}:
             return IntentResult(intent="AI_CHAT", confidence=1.0, is_command=False, raw_input=raw_input)
+        if ".com" in norm or ".org" in norm or "http" in norm:
+            m_url = re.search(r"(https?://\S+|\b\w+\.(?:com|org|io|net)\b)", norm)
+            if m_url:
+                return IntentResult(intent="OPEN_WEBSITE", target=m_url.group(1), confidence=0.94, is_command=True, raw_input=raw_input)
         return IntentResult(intent="AI_CHAT", confidence=0.3, is_command=False, raw_input=raw_input)
