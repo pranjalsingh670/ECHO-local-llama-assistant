@@ -132,4 +132,6 @@ class CommandParser:
             return IntentResult(intent="CLOSE_APP", target=norm[6:].strip(), confidence=0.96, is_command=True, raw_input=raw_input)
         if norm.startswith("open "):
             return IntentResult(intent="OPEN_APP", target=norm[5:].strip(), confidence=0.98, is_command=True, raw_input=raw_input)
+        if norm in {"hello", "hi", "hey", "good morning", "how are you", "hello echo", "hi echo"}:
+            return IntentResult(intent="AI_CHAT", confidence=1.0, is_command=False, raw_input=raw_input)
         return IntentResult(intent="AI_CHAT", confidence=0.3, is_command=False, raw_input=raw_input)
