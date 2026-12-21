@@ -169,4 +169,12 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
         url = parsed.target if parsed.target.startswith("http") else f"https://{parsed.target}"
         webbrowser.open(url)
         return f"Opening {parsed.target}..."
+    if intent == "FILE_CREATE_FOLDER" and parsed.target:
+        os.makedirs(parsed.target, exist_ok=True)
+        return f"Folder '{parsed.target}' created successfully."
+    if intent == "FILE_DELETE" and parsed.target:
+        if os.path.exists(parsed.target):
+            os.remove(parsed.target)
+            return f"File '{parsed.target}' deleted successfully."
+        return f"File '{parsed.target}' does not exist."
     return None
