@@ -18,11 +18,22 @@ class IntentResult:
     raw_input: str = ""
 
 
+def strip_polite_prefix(text: str) -> str:
+    return re.sub(r"^(?:(?:can|could|would|will)\s+you\s+(?:please\s+)?|(?:please|kindly|hey\s+echo|echo)\s+)+", "", text.strip(), flags=re.I)
+
+
+class TextNormalizer:
+    @staticmethod
+    def normalize(text: str) -> str:
+        t = strip_polite_prefix(text.lower().strip())
+        return re.sub(r"\s+", " ", t).strip()
+
+
 class CommandParser:
     def parse(self, raw_input: str) -> IntentResult:
         if not raw_input or not raw_input.strip():
             return IntentResult(raw_input=raw_input)
-        norm = raw_input.lower().strip()
+        norm = TextNormalizer.normalize(raw_input)
         if "battery" in norm:
             return IntentResult(intent="GET_BATTERY", confidence=0.95, is_command=True, raw_input=raw_input)
         if "cpu" in norm:
