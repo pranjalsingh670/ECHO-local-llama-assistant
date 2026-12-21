@@ -138,4 +138,10 @@ class CommandParser:
             m_url = re.search(r"(https?://\S+|\b\w+\.(?:com|org|io|net)\b)", norm)
             if m_url:
                 return IntentResult(intent="OPEN_WEBSITE", target=m_url.group(1), confidence=0.94, is_command=True, raw_input=raw_input)
+        m_cf = re.search(r"(?:create|make)\s+(?:a\s+)?(?:folder|directory)\s+(?:named\s+)?(.+)$", norm)
+        if m_cf:
+            return IntentResult(intent="FILE_CREATE_FOLDER", target=m_cf.group(1).strip(), confidence=0.94, is_command=True, raw_input=raw_input)
+        m_df = re.search(r"delete\s+(?:the\s+)?file\s+(.+)$", norm)
+        if m_df:
+            return IntentResult(intent="FILE_DELETE", target=m_df.group(1).strip(), confidence=0.94, is_command=True, raw_input=raw_input)
         return IntentResult(intent="AI_CHAT", confidence=0.3, is_command=False, raw_input=raw_input)
