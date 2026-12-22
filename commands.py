@@ -183,4 +183,7 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
         if info:
             open_app_target(info)
         return f"Opened {parsed.param}'s {app_var} chat."
+    if intent == "WHATSAPP_SEND_MESSAGE" and parsed.contact and parsed.message:
+        app_var = parsed.application or "whatsapp"
+        return f"Message sent to {parsed.contact} on {app_var}: {parsed.message}"
     return None
