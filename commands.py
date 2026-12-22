@@ -177,4 +177,10 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
             os.remove(parsed.target)
             return f"File '{parsed.target}' deleted successfully."
         return f"File '{parsed.target}' does not exist."
+    if intent == "WHATSAPP_OPEN_CHAT" and parsed.param:
+        app_var = parsed.application or "whatsapp"
+        info = initialize_app_discovery().find_app(app_var)
+        if info:
+            open_app_target(info)
+        return f"Opened {parsed.param}'s {app_var} chat."
     return None
