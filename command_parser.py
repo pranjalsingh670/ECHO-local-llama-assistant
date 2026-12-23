@@ -150,4 +150,10 @@ class CommandParser:
         m_wc = re.search(r"open\s+(whatsapp(?:\s+beta)?)\s+(?:and\s+)?(?:open|go to)\s+(.+?)(?:\s+chat)?$", norm)
         if m_wc:
             return IntentResult(intent="WHATSAPP_OPEN_CHAT", param=m_wc.group(2), application=m_wc.group(1), confidence=0.96, is_command=True, raw_input=raw_input)
+        m_vc = re.search(r"video\s+call\s+(.+?)(?:\s+on\s+(whatsapp(?:\s+beta)?))?$", norm)
+        if m_vc:
+            return IntentResult(intent="WHATSAPP_VIDEO_CALL", contact=m_vc.group(1), application=m_vc.group(2) or "whatsapp", confidence=0.96, is_command=True, raw_input=raw_input)
+        m_ac = re.search(r"(?:voice\s+call|call)\s+(.+?)(?:\s+on\s+(whatsapp(?:\s+beta)?))?$", norm)
+        if m_ac:
+            return IntentResult(intent="WHATSAPP_VOICE_CALL", contact=m_ac.group(1), application=m_ac.group(2) or "whatsapp", confidence=0.96, is_command=True, raw_input=raw_input)
         return IntentResult(intent="AI_CHAT", confidence=0.3, is_command=False, raw_input=raw_input)

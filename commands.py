@@ -186,4 +186,7 @@ def execute_desktop_command(parsed: IntentResult) -> Optional[str]:
     if intent == "WHATSAPP_SEND_MESSAGE" and parsed.contact and parsed.message:
         app_var = parsed.application or "whatsapp"
         return f"Message sent to {parsed.contact} on {app_var}: {parsed.message}"
+    if intent in ("WHATSAPP_VIDEO_CALL", "WHATSAPP_VOICE_CALL") and parsed.contact:
+        ctype = "video" if intent == "WHATSAPP_VIDEO_CALL" else "voice"
+        return f"Starting {ctype} call with {parsed.contact} on {parsed.application or 'WhatsApp'}."
     return None
