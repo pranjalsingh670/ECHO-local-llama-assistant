@@ -1,2 +1,9 @@
+faster-whisper>=1.2.1
+sounddevice>=0.5.6
+numpy>=2.0.0
+pywin32>=312
+pyttsx3>=2.99
+psutil>=7.0.0
+PyAutoGUI>=0.9.54
 ollama>=0.6.2
 httpx>=0.28.1
