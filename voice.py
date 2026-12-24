@@ -118,3 +118,231 @@ class VoiceEngine:
         installed = get_installed_voices()
         return [f"{v['name']} ({v['gender']})" for v in installed]
 
+    def set_voice(self, voice_choice: str) -> str:
+        """
+        Switches between installed voices: 'male'/'david' or 'female'/'zira',
+        or by partial name match.
+        """
+        choice = voice_choice.lower().strip()
+        target_keyword = "david" if choice in ("male", "david", "man", "boy") else "zira" if choice in ("female", "zira", "woman", "girl") else choice
+
+        # 1. Apply to native SAPI speaker
+        if self.speaker and self._apply_sapi_voice(target_keyword):
+            logger.info(f"[VOICE] Active voice switched to: {self.current_voice_name}")
+            return f"Voice switched to {self.current_voice_name}."
+
+        # 2. Fallback to pyttsx3 if active
+        if self.tts:
+            try:
+                for v in self.tts.getProperty("voices"):
+                    if target_keyword in v.name.lower():
+                        self.tts.setProperty("voice", v.id)
+                        self.current_voice_name = v.name
+                        return f"Voice switched to {v.name}."
+            except Exception as e:
+                logger.debug(f"[VOICE] pyttsx3 voice change fallback: {e}")
+
+        # Update registry label
+        installed = get_installed_voices()
+        for v in installed:
+            if target_keyword in v["name"].lower():
+                self.current_voice_name = v["name"]
+                return f"Voice switched to {v['name']}."
+
+        return f"Voice set to {voice_choice}."
+
+    def set_rate(self, rate_val: int) -> str:
+        """Sets the speaking rate."""
+        if self.speaker:
+            try:
+                # Map 100-300 wpm to SAPI -5 to 5
+                sapi_rate = int((rate_val - 185) / 25)
+                self.speaker.Rate = max(-10, min(10, sapi_rate))
+            except Exception:
+                pass
+        if self.tts:
+            try:
+                self.tts.setProperty("rate", max(100, min(300, int(rate_val))))
+            except Exception:
+                pass
+        return f"Voice rate adjusted."
+
+    def clean_text_for_speech(self, text: str) -> str:
+        """Strips markdown, URLs, symbols, and caps length for audio speech."""
+        if not text:
+            return ""
+
+        # Handle voice listings concisely
+        if "Available Voices:" in text:
+            return "Here are the available voices: Microsoft David, and Microsoft Zira."
+
+        # Handle long app listings concisely
+        if "Discovered Applications (" in text:
+            return "Found your installed applications. You can view the complete list on the screen."
+
+        # Remove markdown headers, bold, italics, backticks
+        clean = re.sub(r"[\*#`_~]", "", text)
+        # Remove URLs
+        clean = re.sub(r"https?://\S+|www\.\S+", "", clean)
+        # Collapse multiple spaces or newlines
+        clean = re.sub(r"\s+", " ", clean).strip()
+
+        # If text is extremely long (over 450 chars), speak the first 2-3 sentences and summarize
+        if len(clean) > 450:
+            sentences = re.split(r"(?<=[.!?])\s+", clean)
+            concise = " ".join(sentences[:3]).strip()
+            if len(concise) < 100 and len(sentences) > 3:
+                concise = " ".join(sentences[:4]).strip()
+            return concise
+
+        return clean
+
+    def speak(self, text: str) -> None:
+        """Speaks the response aloud reliably without dropping audio."""
+        clean = self.clean_text_for_speech(text)
+        if not clean:
+            return
+        logger.info(f"[TTS] Speaking: {clean[:80]}...")
+
+        # 1. Primary Engine: Direct native Windows SAPI (most reliable, synchronous)
+        if self.speaker:
+            try:
+                # 0 = SVSFDefault (synchronous, finishes speaking completely)
+                self.speaker.Speak(clean, 0)
+                time.sleep(0.2)
+                return
+            except Exception as e:
+                logger.warning(f"[TTS] SAPI direct speak failed, falling back: {e}")
+
+        # 2. Secondary Engine: Fresh pyttsx3 invocation
+        if self.tts:
+            try:
+                self.tts.say(clean)
+                self.tts.runAndWait()
+                time.sleep(0.2)
+                return
+            except Exception as e:
+                logger.warning(f"[TTS] pyttsx3 say failed: {e}")
+
+        # 3. Tertiary Fallback: PowerShell SAPI invocation
+        try:
+            escaped = clean.replace('"', '`"').replace("'", "''")
+            cmd = f'$s = New-Object -ComObject SAPI.SpVoice; $s.Speak("{escaped}")'
+            subprocess.run(["powershell", "-NoProfile", "-Command", cmd], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+        except Exception as e:
+            logger.error(f"[TTS] Final speech fallback failed: {e}")
+
+    def record_audio_vad(
+        self,
+        max_wait_seconds: float = 8.0,
+        silence_duration: float = 1.3,
+        speech_threshold_multiplier: float = 2.2,
+        min_speech_duration: float = 0.5
+    ) -> np.ndarray:
+        """
+        Records audio from the default microphone using dynamic Voice Activity Detection (VAD).
+        Waits for speech, records until user pauses (silence), and returns normalized float32 audio.
+        """
+        q = queue.Queue()
+
+        def audio_callback(indata, frames, time_info, status):
+            if status:
+                logger.warning(f"[AUDIO] Stream status: {status}")
+            q.put(indata.copy())
+
+        # Frame duration: 50ms per chunk (800 samples at 16kHz)
+        block_size = int(SAMPLE_RATE * 0.05)
+
+        with sd.InputStream(samplerate=SAMPLE_RATE, channels=CHANNELS, dtype="float32",
+                            blocksize=block_size, callback=audio_callback):
+
+            # 1. Calibrate ambient background noise for 0.4 seconds
+            ambient_samples = []
+            calib_start = time.time()
+            while time.time() - calib_start < 0.4:
+                try:
+                    chunk = q.get(timeout=0.1)
+                    ambient_samples.append(np.sqrt(np.mean(chunk**2)))
+                except queue.Empty:
+                    pass
+
+            avg_noise = np.mean(ambient_samples) if ambient_samples else 0.005
+            speech_threshold = max(avg_noise * speech_threshold_multiplier, 0.012)
+            logger.debug(f"[VAD] Ambient: {avg_noise:.4f}, Threshold: {speech_threshold:.4f}")
+
+            print("🎙️ Listening... (Speak your command)")
+
+            recorded_chunks = []
+            has_spoken = False
+            speech_start_time = 0.0
+            last_speech_time = time.time()
+            start_wait = time.time()
+
+            while True:
+                try:
+                    chunk = q.get(timeout=0.2)
+                except queue.Empty:
+                    if not has_spoken and (time.time() - start_wait > max_wait_seconds):
+                        print("⏳ Timeout: No speech detected.")
+                        return np.array([], dtype=np.float32)
+                    continue
+
+                rms = np.sqrt(np.mean(chunk**2))
+
+                if rms > speech_threshold:
+                    if not has_spoken:
+                        has_spoken = True
+                        speech_start_time = time.time()
+                        print("🔴 Recording...")
+                    last_speech_time = time.time()
+                    recorded_chunks.append(chunk)
+                elif has_spoken:
+                    # Still record buffer during pause
+                    recorded_chunks.append(chunk)
+                    # If silence exceeds duration after at least min_speech_duration
+                    if (time.time() - last_speech_time > silence_duration) and \
+                       (time.time() - speech_start_time >= min_speech_duration):
+                        break
+                elif not has_spoken and (time.time() - start_wait > max_wait_seconds):
+                    print("⏳ Timeout: No speech detected.")
+                    return np.array([], dtype=np.float32)
+
+            if recorded_chunks:
+                return np.concatenate(recorded_chunks, axis=0).flatten()
+            return np.array([], dtype=np.float32)
+
+    def transcribe(self, audio: np.ndarray) -> str:
+        """Transcribes a raw float32 audio array using faster-whisper."""
+        if audio is None or len(audio) < SAMPLE_RATE * 0.3:
+            return ""
+
+        print("⚡ Transcribing locally...")
+        segments, _ = self.model.transcribe(
+            audio,
+            language="en",
+            beam_size=5,
+            vad_filter=True,
+            vad_parameters=dict(min_silence_duration_ms=400)
+        )
+        text = " ".join(seg.text for seg in segments).strip()
+        return text
+
+    def listen(self) -> str:
+        """Captures voice from microphone and returns recognized text."""
+        audio = self.record_audio_vad()
+        if len(audio) == 0:
+            return ""
+        text = self.transcribe(audio)
+        if text:
+            print(f"🗣️ You said: \"{text}\"")
+        return text
+
+
+if __name__ == "__main__":
+    engine = VoiceEngine()
+    engine.speak("ECHO voice engine initialized. Speak a test command.")
+    recognized = engine.listen()
+    if recognized:
+        engine.speak(f"I heard you say: {recognized}")
+    else:
+        print("No voice input recognized.")
