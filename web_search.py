@@ -89,3 +89,44 @@ def extract_key_sentences(text: str, max_sentences: int = 3) -> str:
     return " ".join(selected).strip()
 
 
+def search_and_summarize(topic: str) -> str:
+    """
+    Searches the internet for information on `topic` headlessly in the background.
+    Summarizes details using local Ollama (if running) or sentence truncation.
+    """
+    clean_topic = topic.strip().strip("\"'")
+    print(f"🌐 Searching the internet in background for: '{clean_topic}'...")
+    logger.info(f"[SEARCH] Querying internet for: {clean_topic}")
+
+    # Fetch details from Wikipedia or DuckDuckGo
+    raw_info = fetch_wikipedia_summary(clean_topic) or fetch_duckduckgo_summary(clean_topic)
+
+    if not raw_info:
+        logger.warning(f"[SEARCH] No online results found for '{clean_topic}', falling back to Ollama.")
+        # Fallback to Ollama knowledge
+        from ai import chat
+        return chat(f"Explain what is {clean_topic} in 2 to 3 concise sentences.")
+
+    # Summarize with local Ollama if available for natural voice speech
+    try:
+        from ai import chat
+        prompt = (
+            f"Here is factual web information about '{clean_topic}':\n"
+            f"\"{raw_info}\"\n\n"
+            f"Summarize this in 2 to 3 clear, conversational sentences suitable to be spoken aloud. "
+            f"Do not include bullet points or headers."
+        )
+        ai_summary = chat(prompt)
+        if ai_summary and not ai_summary.startswith("[Error"):
+            return ai_summary.strip()
+    except Exception as e:
+        logger.debug(f"[SEARCH] Ollama summarization skipped: {e}")
+
+    # Fallback to extracted key sentences
+    return extract_key_sentences(raw_info, max_sentences=3)
+
+
+if __name__ == "__main__":
+    import sys
+    test_q = sys.argv[1] if len(sys.argv) > 1 else "black holes"
+    print(search_and_summarize(test_q))
